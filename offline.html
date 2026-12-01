@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>QR Shield AI - Connection Offline</title>
+  <title>QR Shield AI — Connection Offline</title>
   <link rel="stylesheet" href="assets/css/style.css">
   <style>
     .offline-container {
@@ -11,21 +11,21 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 80vh;
+      min-height: 76vh;
       text-align: center;
-      padding: 20px;
+      padding: 24px;
     }
-    
     .offline-icon {
-      font-size: 4.5rem;
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.08);
       color: var(--color-red);
-      margin-bottom: 25px;
-      animation: alert-pulse 1.5s infinite alternate;
-    }
-
-    @keyframes alert-pulse {
-      from { transform: scale(1); filter: drop-shadow(0 0 5px rgba(239,68,68,0.4)); }
-      to { transform: scale(1.05); filter: drop-shadow(0 0 20px rgba(239,68,68,0.8)); }
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
     }
   </style>
 </head>
@@ -35,19 +35,36 @@
   <header>
     <div class="container navbar">
       <a href="index.html" class="logo-container">
-        <span class="logo-text">QR SHIELD<span>.AI</span></span>
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <polyline points="9 12 11 14 15 10"/>
+          </svg>
+        </div>
+        <span class="logo-text">QR Shield<span>AI</span></span>
       </a>
     </div>
   </header>
 
   <main class="container offline-container fade-in">
-    <div class="offline-icon">📡</div>
-    <h1 style="font-size: 2.5rem; font-weight: 800; margin-bottom: 10px;">Security Operations <span class="gradient-text">Offline</span></h1>
-    <p style="color: var(--text-muted); max-width: 500px; margin-bottom: 30px; font-size: 1rem; line-height: 1.6;">
+    <div class="offline-icon">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="1" y1="1" x2="23" y2="23"></line>
+        <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"></path>
+        <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"></path>
+        <path d="M10.71 5.05A16 16 0 0 1 22.58 9"></path>
+        <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"></path>
+        <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+        <line x1="12" y1="20" x2="12.01" y2="20"></line>
+      </svg>
+    </div>
+    <span class="eyebrow">Network Disconnected</span>
+    <h1 style="font-size: 2.25rem; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 12px;">Connection Offline</h1>
+    <p style="color: var(--text-muted); max-width: 460px; margin-bottom: 28px; font-size: 0.96rem; line-height: 1.6;">
       Your internet connection has been lost. QR Shield AI has paused cloud threat intelligence lookups. Basic local format heuristics will continue to operate.
     </p>
     <button class="btn btn-primary" onclick="window.location.reload()">
-      🔄 Retry Connection
+      Retry Connection
     </button>
   </main>
 </body>

@@ -3,41 +3,51 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>QR Shield AI - Cybersecurity Scan Dashboard</title>
-  <meta name="description" content="Protect yourself from phishing websites, fake payment QR codes, and malicious URLs using AI-powered local verification before clicking.">
+  <title>QR Shield AI — Think Before You Scan</title>
+  <meta name="description" content="QR codes can hide suspicious destinations. Check where a code leads and understand its security risk before you trust it.">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-  <!-- Floating Cyber Background Layers -->
   <div class="cyber-grid-overlay"></div>
+
+  <!-- Subtle Orbital Arc Background -->
+  <svg class="orbital-bg" viewBox="0 0 1440 900" fill="none" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <circle cx="1220" cy="480" r="460" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+    <circle cx="1220" cy="480" r="320" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+    <circle cx="140" cy="760" r="420" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+    <circle cx="910" cy="145" r="2.5" fill="#ffffff" opacity="0.7"/>
+    <circle cx="1095" cy="420" r="2.5" fill="#ffffff" opacity="0.55"/>
+    <circle cx="290" cy="365" r="2.5" fill="#ffffff" opacity="0.5"/>
+  </svg>
 
   <!-- Header Navigation -->
   <header>
     <div class="container navbar">
       <a href="index.html" class="logo-container" id="nav-logo">
         <div class="logo-icon">
-          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-            <polyline points="9 11 11 13 15 9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <svg viewBox="0 0 24 24" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <polyline points="9 12 11 14 15 10"/>
           </svg>
         </div>
-        <span class="logo-text">QR SHIELD<span>.AI</span></span>
+        <span class="logo-text">QR Shield<span>AI</span></span>
       </a>
 
       <nav>
         <ul class="nav-links" id="navbar-menu">
-          <li><a href="index.html">Home</a></li>
-          <li><a href="scanner.html">Scan QR</a></li>
+          <li><a href="index.html" class="active">Home</a></li>
+          <li><a href="scanner.html">Scan</a></li>
           <li><a href="history.html">History</a></li>
           <li><a href="report.html">Report Scam</a></li>
-          <li><a href="about.html">About</a></li>
+          <li><a href="about.html">Security Center</a></li>
         </ul>
       </nav>
 
       <div class="nav-actions">
         <button class="theme-toggle-btn" id="theme-switcher" aria-label="Toggle visual theme" title="Switch Theme"></button>
+        <a href="login.html" class="nav-auth-btn" id="nav-auth-btn">Sign in</a>
         <button class="mobile-menu-btn" aria-label="Toggle navigation menu" id="mobile-hamburger">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="3" y1="12" x2="21" y2="12"></line>
             <line x1="3" y1="6" x2="21" y2="6"></line>
             <line x1="3" y1="18" x2="21" y2="18"></line>
@@ -47,135 +57,345 @@
     </div>
   </header>
 
-  <!-- Hero Section -->
-  <main class="container hero fade-in">
-    <div class="hero-badge">Cyber Defense Active</div>
-    <h1>Think Before You <span class="gradient-text">Scan</span></h1>
-    <p class="hero-subtitle">Protect yourself from phishing websites, fake payment QR codes, and online fraud. Verify URL payloads instantly using client-side security heuristics.</p>
-    
-    <div class="hero-actions">
-      <a href="scanner.html" class="btn btn-primary" id="hero-scan-btn">
-        <svg class="btn-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-          <circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        Scan with Camera
-      </a>
-      <a href="scanner.html?action=upload" class="btn btn-secondary" id="hero-upload-btn">
-        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-          <polyline points="17 8 12 3 7 8"></polyline>
-          <line x1="12" y1="3" x2="12" y2="15"></line>
-        </svg>
-        Upload QR Image
-      </a>
-      <button class="btn btn-secondary" id="hero-demo-btn" style="background: rgba(6,182,212,0.15); border-color: var(--color-cyan); color: var(--color-cyan); font-weight: 700; display: flex; align-items: center; gap: 8px;">
-        ⚡ Run Auto-Demo
-      </button>
-    </div>
+  <main>
+    <!-- Hero Section -->
+    <section class="hero-section fade-in">
+      <div class="container hero-split">
+        <div class="hero-copy">
+          <span class="eyebrow">QR Security Analysis</span>
+          <h1>Think Before<br>You Scan.</h1>
+          <p class="hero-subtitle">QR codes can hide suspicious destinations. Check where a code leads and understand its security risk before you trust it.</p>
 
-    <!-- Hackathon Security Dashboard Panels -->
-    <div class="dashboard-grid">
-      <div class="glass-card" id="feat-scanner">
-        <div class="card-icon">
-          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <rect x="3" y="3" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
-            <rect x="7" y="7" width="3" height="3" fill="currentColor"/>
-            <rect x="14" y="7" width="3" height="3" fill="currentColor"/>
-            <rect x="7" y="14" width="3" height="3" fill="currentColor"/>
-            <path d="M14 14h3v3h-3z" fill="currentColor"/>
-          </svg>
+          <div class="hero-actions">
+            <a href="scanner.html" class="btn btn-primary" id="hero-scan-btn">
+              Scan a QR Code
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+            <a href="#how-it-works" class="btn btn-secondary">How It Works</a>
+          </div>
+
+          <div class="hero-sub-actions">
+            <a href="scanner.html?action=upload" class="hero-text-link" id="hero-upload-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              Upload QR Image
+            </a>
+            <button type="button" class="hero-text-link" id="hero-demo-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+              Run Interactive Demo
+            </button>
+          </div>
         </div>
-        <h3>Secure QR Scanner</h3>
-        <p>Supports live camera capture and QR image file uploads. Instantly decodes link destination, SSID parameters, and recipient UPI handles.</p>
-      </div>
 
-      <div class="glass-card" id="feat-threat">
-        <div class="card-icon">
-          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/>
-            <line x1="12" y1="8" x2="12" y2="12" stroke="currentColor" stroke-width="2"/>
-            <line x1="12" y1="16" x2="12.01" y2="16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-          </svg>
+        <!-- Glowing Shield + QR Code Visual -->
+        <div class="hero-visual" aria-hidden="true">
+          <div class="hero-shield-frame">
+            <svg class="hero-shield-svg" viewBox="0 0 300 340" fill="none">
+              <path d="M150 18L272 62V156C272 238 150 318 150 318C150 318 28 238 28 156V62L150 18Z" stroke="rgba(255,255,255,0.16)" stroke-width="1.25" fill="rgba(255,255,255,0.015)"/>
+              <path d="M150 38L252 75V155C252 224 150 294 150 294C150 294 48 224 48 155V75L150 38Z" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+            </svg>
+
+            <div class="hero-qr-core">
+              <div class="hero-qr-scanline"></div>
+              <svg viewBox="0 0 100 100" width="126" height="126" fill="currentColor" style="color: var(--text-main);">
+                <!-- Top-left finder -->
+                <rect x="4" y="4" width="26" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="4"/>
+                <rect x="12" y="12" width="10" height="10" rx="1"/>
+                <!-- Top-right finder -->
+                <rect x="70" y="4" width="26" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="4"/>
+                <rect x="78" y="12" width="10" height="10" rx="1"/>
+                <!-- Bottom-left finder -->
+                <rect x="4" y="70" width="26" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="4"/>
+                <rect x="12" y="78" width="10" height="10" rx="1"/>
+                <!-- Matrix blocks -->
+                <rect x="38" y="6" width="6" height="6" rx="1"/>
+                <rect x="50" y="6" width="6" height="6" rx="1"/>
+                <rect x="44" y="16" width="6" height="6" rx="1"/>
+                <rect x="58" y="18" width="6" height="6" rx="1"/>
+                <rect x="38" y="30" width="6" height="6" rx="1"/>
+                <rect x="50" y="30" width="6" height="6" rx="1"/>
+                <rect x="6" y="38" width="6" height="6" rx="1"/>
+                <rect x="18" y="44" width="6" height="6" rx="1"/>
+                <rect x="30" y="42" width="6" height="6" rx="1"/>
+                <rect x="44" y="44" width="12" height="12" rx="2"/>
+                <rect x="64" y="42" width="6" height="6" rx="1"/>
+                <rect x="76" y="38" width="6" height="6" rx="1"/>
+                <rect x="88" y="44" width="6" height="6" rx="1"/>
+                <rect x="12" y="56" width="6" height="6" rx="1"/>
+                <rect x="26" y="56" width="6" height="6" rx="1"/>
+                <rect x="64" y="58" width="6" height="6" rx="1"/>
+                <rect x="82" y="58" width="6" height="6" rx="1"/>
+                <rect x="38" y="70" width="6" height="6" rx="1"/>
+                <rect x="52" y="70" width="6" height="6" rx="1"/>
+                <rect x="70" y="70" width="10" height="10" rx="2"/>
+                <rect x="86" y="70" width="6" height="6" rx="1"/>
+                <rect x="44" y="84" width="6" height="6" rx="1"/>
+                <rect x="60" y="84" width="6" height="6" rx="1"/>
+                <rect x="82" y="84" width="10" height="10" rx="2"/>
+              </svg>
+            </div>
+
+            <div class="hero-float-tile">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </div>
+          </div>
         </div>
-        <h3>Heuristic Threat Engine</h3>
-        <p>Runs local analytics checks: SSL validation, URL shortener matching, brand spoofing keywords, domain registers, and blocklist comparisons.</p>
       </div>
+    </section>
 
-      <div class="glass-card" id="feat-reports">
-        <div class="card-icon">
-          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="none" stroke="currentColor" stroke-width="2"/>
-            <line x1="12" y1="8" x2="12" y2="12" stroke="currentColor" stroke-width="2"/>
-            <line x1="12" y1="16" x2="12.01" y2="16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-          </svg>
+    <!-- How It Works (5-Step Timeline) -->
+    <section class="timeline-section" id="how-it-works">
+      <div class="container timeline-grid">
+        <div class="timeline-sticky">
+          <span class="eyebrow">How It Works</span>
+          <h2>From code to<br>decision in<br>seconds.</h2>
+          <p>Five steps between a QR code and a confident choice.</p>
         </div>
-        <h3>Scam Incident Desk</h3>
-        <p>Enables users to file phishing complaints, catalog screenshots, and maintain a local repository of reported malicious URLs in browser memory.</p>
-      </div>
-    </div>
 
-    <!-- Rotating Cyber Tips Banner -->
-    <div class="tips-banner" id="dashboard-tips-banner">
-      <div class="tips-icon">💡</div>
-      <div class="tips-content">
-        <div class="tips-title">Cyber Security Tip</div>
-        <div class="tips-text" id="tips-display-field">Never scan unknown QR codes in public places. Always check where the link redirects.</div>
+        <div class="timeline-steps">
+          <div class="timeline-step">
+            <div class="timeline-node">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path>
+                <path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path>
+                <rect x="7" y="7" width="10" height="10" rx="1"></rect>
+              </svg>
+            </div>
+            <div class="timeline-card">
+              <div class="timeline-card-title">
+                <span class="step-num">01</span>
+                <h3>Scan or upload</h3>
+              </div>
+              <p>Use your camera or drop in a screenshot.</p>
+            </div>
+          </div>
+
+          <div class="timeline-step">
+            <div class="timeline-node">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect>
+              </svg>
+            </div>
+            <div class="timeline-card">
+              <div class="timeline-card-title">
+                <span class="step-num">02</span>
+                <h3>Decode</h3>
+              </div>
+              <p>See exactly what the code contains — link, UPI, Wi-Fi, contact.</p>
+            </div>
+          </div>
+
+          <div class="timeline-step">
+            <div class="timeline-node">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 8v4l2.5 2.5"></path>
+              </svg>
+            </div>
+            <div class="timeline-card">
+              <div class="timeline-card-title">
+                <span class="step-num">03</span>
+                <h3>Analyze</h3>
+              </div>
+              <p>The destination is checked against threat intelligence.</p>
+            </div>
+          </div>
+
+          <div class="timeline-step">
+            <div class="timeline-node">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line>
+                <line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line>
+                <line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line>
+              </svg>
+            </div>
+            <div class="timeline-card">
+              <div class="timeline-card-title">
+                <span class="step-num">04</span>
+                <h3>Review evidence</h3>
+              </div>
+              <p>Every signal is explained, not hidden behind a score.</p>
+            </div>
+          </div>
+
+          <div class="timeline-step">
+            <div class="timeline-node">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <polyline points="9 12 11 14 15 10"></polyline>
+              </svg>
+            </div>
+            <div class="timeline-card">
+              <div class="timeline-card-title">
+                <span class="step-num">05</span>
+                <h3>Decide</h3>
+              </div>
+              <p>Clear guidance on what to do next.</p>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
+    </section>
+
+    <!-- 3-Column Feature Pillars -->
+    <section class="pillars-section">
+      <div class="container">
+        <div class="pillars-grid">
+          <div class="pillar-card" id="feat-scanner">
+            <div class="pillar-header">
+              <div class="pillar-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path>
+                  <path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path>
+                  <rect x="8" y="8" width="8" height="8" rx="1"></rect>
+                </svg>
+              </div>
+              <span class="pillar-num">01</span>
+            </div>
+            <div>
+              <h3>Decode</h3>
+              <p>Reveal the content behind a QR code before anything opens.</p>
+            </div>
+          </div>
+
+          <div class="pillar-card" id="feat-threat">
+            <div class="pillar-header">
+              <div class="pillar-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+              </div>
+              <span class="pillar-num">02</span>
+            </div>
+            <div>
+              <h3>Analyze</h3>
+              <p>Evaluate destinations against Safe Browsing, VirusTotal and community reports.</p>
+            </div>
+          </div>
+
+          <div class="pillar-card" id="feat-reports">
+            <div class="pillar-header">
+              <div class="pillar-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                </svg>
+              </div>
+              <span class="pillar-num">03</span>
+            </div>
+            <div>
+              <h3>Understand</h3>
+              <p>Plain-language explanations of detected risks and recommended actions.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rotating Cyber Security Tip -->
+        <div class="tips-banner" id="dashboard-tips-banner">
+          <div class="tips-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+          </div>
+          <div class="tips-content">
+            <div class="tips-title">Security Guidance</div>
+            <div class="tips-text" id="tips-display-field">Never scan unknown QR codes in public places. Always check where the link redirects.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Centered CTA -->
+    <section class="cta-band">
+      <div class="container">
+        <span class="eyebrow">Your Security Matters</span>
+        <h2>Verify before you trust.</h2>
+        <p>Scan a QR code, upload an image, or paste a link to check for threats in seconds. Stay informed. Stay safe.</p>
+        <a href="scanner.html" class="btn btn-primary btn-pill">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect><path d="M14 14h3v3h-3z"></path>
+          </svg>
+          Scan a QR Code
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
+      </div>
+    </section>
   </main>
 
-  <!-- Sticky Footer -->
+  <!-- Minimal Footer -->
   <footer>
     <div class="container footer-content">
+      <div class="footer-brand">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <polyline points="9 12 11 14 15 10"/>
+        </svg>
+        <span><strong>QR Shield AI</strong> — Think Before You Scan.</span>
+      </div>
       <ul class="footer-links">
-        <li><a href="index.html">Dashboard</a></li>
-        <li><a href="scanner.html">Secure Scanner</a></li>
+        <li><a href="scanner.html">Scan</a></li>
+        <li><a href="about.html">Security Center</a></li>
         <li><a href="report.html">Report Scam</a></li>
-        <li><a href="about.html">About project</a></li>
+        <li><a href="history.html">History</a></li>
       </ul>
-      <p>&copy; 2026 QR Shield AI. Built in Planning Mode for Hackathon cybersecurity showcases. Client-side sandbox verification active.</p>
     </div>
   </footer>
 
-  <!-- Hackathon Demo Modal Overlay -->
+  <!-- Interactive Auto-Demo Modal -->
   <div class="soc-modal" id="demo-guide-modal">
     <div class="soc-modal-card">
-      <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; color: #fff;">
-        ⚡ <span class="gradient-text">Hackathon Auto-Demo Mode</span>
+      <h2 style="font-size: 1.35rem; font-weight: 700; margin-bottom: 10px; text-align: center; letter-spacing: -0.02em;">
+        Interactive Security Demo
       </h2>
-      <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; margin-bottom: 20px; text-align: center;">
-        This automated demo will guide the judges sequentially through the platform's features:
+      <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.55; margin-bottom: 20px; text-align: center;">
+        Walk through automated scan stages to preview live threat classification:
       </p>
-      <div style="text-align: left; background: rgba(0,0,0,0.25); padding: 15px 20px; border-radius: 8px; border: 1px solid var(--border-color); font-size: 0.85rem; line-height: 1.6; margin-bottom: 25px;">
-        <div style="margin-bottom: 10px;">🟢 <strong>Stage 1: Safe Scan Simulation</strong><br><span style="color: var(--text-muted)">Simulates scanning Google.com (Verified clean result).</span></div>
-        <div style="margin-bottom: 10px;">🔴 <strong>Stage 2: Critical Phishing Scan</strong><br><span style="color: var(--text-muted)">Simulates typosquatting scan (Critical threat alarm sound & flash).</span></div>
-        <div>🛡️ <strong>Stage 3: Real-Time Police SOC</strong><br><span style="color: var(--text-muted)">Auto-logs in and maps telemetry in the Security Command Center.</span></div>
+      <div style="text-align: left; background: rgba(255,255,255,0.03); padding: 16px 18px; border-radius: 10px; border: 1px solid var(--border-color); font-size: 0.85rem; line-height: 1.65; margin-bottom: 22px;">
+        <div style="margin-bottom: 10px;"><strong>Stage 1: Safe Scan Simulation</strong><br><span style="color: var(--text-muted)">Simulates scanning Google.com (Verified clean result).</span></div>
+        <div style="margin-bottom: 10px;"><strong>Stage 2: Critical Phishing Scan</strong><br><span style="color: var(--text-muted)">Simulates typosquatting detection with threat warning &amp; breakdown.</span></div>
+        <div><strong>Stage 3: Security Command Center</strong><br><span style="color: var(--text-muted)">Maps telemetry and incident logs in the SOC console.</span></div>
       </div>
-      <div style="display: flex; gap: 12px; justify-content: center;">
-        <button class="btn btn-secondary" onclick="closeDemoModal()" style="padding: 10px 20px; font-weight: 600;">Cancel</button>
-        <a href="scanner.html?demo=safe" class="btn btn-primary" style="padding: 10px 20px; font-weight: 600; text-decoration: none; text-align: center;">Launch Showcase</a>
+      <div style="display: flex; gap: 10px; justify-content: flex-end;">
+        <button class="btn btn-secondary" onclick="closeDemoModal()">Cancel</button>
+        <a href="scanner.html?demo=safe" class="btn btn-primary">Launch Demo</a>
       </div>
     </div>
   </div>
 
   <style>
-    /* Styling overrides for Guide Modal */
     .soc-modal {
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(0,0,0,0.85);
-      backdrop-filter: blur(10px);
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(12px);
       z-index: 999;
       display: flex;
       align-items: center;
       justify-content: center;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.25s ease;
     }
     .soc-modal.active {
       opacity: 1;
@@ -183,22 +403,22 @@
     }
     .soc-modal-card {
       width: 90%;
-      max-width: 500px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 16px;
-      padding: 30px;
-      box-shadow: var(--glow-cyan);
+      max-width: 480px;
+      background: var(--bg-card-solid);
+      border: 1px solid var(--border-hover);
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: var(--glass-shadow);
     }
   </style>
 
-  <!-- Include Scripts -->
+  <!-- Scripts -->
   <script src="assets/js/config.js"></script>
   <script src="assets/js/utils.js"></script>
   <script>
     const demoBtn = document.getElementById('hero-demo-btn');
     const demoModal = document.getElementById('demo-guide-modal');
-    
+
     if (demoBtn && demoModal) {
       demoBtn.addEventListener('click', () => {
         demoModal.classList.add('active');

@@ -265,28 +265,42 @@ function initAuthNavbar() {
   const token = localStorage.getItem('qr_shield_token');
   const user = JSON.parse(localStorage.getItem('qr_shield_user') || '{}');
   const navMenu = document.getElementById('navbar-menu');
+  const navAuthBtn = document.getElementById('nav-auth-btn');
   if (!navMenu) return;
-  
+
   let html = `
     <li><a href="index.html">Home</a></li>
-    <li><a href="scanner.html">Scan QR</a></li>
+    <li><a href="scanner.html">Scan</a></li>
     <li><a href="history.html">History</a></li>
     <li><a href="report.html">Report Scam</a></li>
-    <li><a href="about.html">About</a></li>
+    <li><a href="about.html">Security Center</a></li>
   `;
-  
+
   if (token && user.email) {
     if (user.role === 'Admin' || user.role === 'Police') {
       html += `<li><a href="admin.html">Admin Console</a></li>`;
     }
-    html += `<li><a href="#" id="auth-logout-btn" style="color: var(--color-red); font-weight: 600;">Logout</a></li>`;
+    if (navAuthBtn) {
+      navAuthBtn.textContent = 'Logout';
+      navAuthBtn.href = '#';
+      navAuthBtn.id = 'auth-logout-btn';
+      navAuthBtn.classList.add('is-logout');
+    } else {
+      html += `<li><a href="#" id="auth-logout-btn" style="color: var(--color-red); font-weight: 600;">Logout</a></li>`;
+    }
   } else {
-    html += `<li><a href="login.html" style="color: var(--color-cyan); font-weight: 600;">Sign In</a></li>`;
+    if (navAuthBtn) {
+      navAuthBtn.textContent = 'Sign in';
+      navAuthBtn.href = 'login.html';
+      navAuthBtn.classList.remove('is-logout');
+    } else {
+      html += `<li><a href="login.html" style="font-weight: 600;">Sign in</a></li>`;
+    }
   }
-  
+
   navMenu.innerHTML = html;
   initNavbarActiveLink();
-  
+
   const logoutBtn = document.getElementById('auth-logout-btn');
   if (logoutBtn) {
     logoutBtn.addEventListener('click', (e) => {
