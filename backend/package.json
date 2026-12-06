@@ -5,7 +5,8 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node server.js"
+    "dev": "node server.js",
+    "test": "node services/testRiskEngine.js && node services/testRegression.js && node services/testAiProvider.js"
   },
   "dependencies": {
     "axios": "^1.6.8",

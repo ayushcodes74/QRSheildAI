@@ -1,563 +1,219 @@
-# 🛡️ QR Shield AI
+# QR Shield AI
 
-**QR Shield AI** is a full-stack cybersecurity platform that analyzes QR code payloads and URLs to identify phishing attempts, malicious domains, suspicious links, and QR-based fraud.
-
-Instead of relying on a single AI model or threat-intelligence service, QR Shield AI combines multiple security signals through a weighted risk engine to generate an explainable risk score.
-
-The project was built and tested during a hackathon, where the team worked through production deployment issues, CORS configuration, external API failures, database quota exhaustion, and real-world debugging under time constraints.
-
-## 🌐 Live Demo
-
-**Frontend:** https://qr-sheild-ai.vercel.app
-
-**Backend API:** https://qrsheildai.onrender.com
-
+**QR Shield AI** is a full-stack cybersecurity web application that decodes QR code payloads and evaluates URLs, payment requests, and text payloads for phishing, malware, and fraud risks before a user trusts or opens them.
 
 ---
 
-## 🎯 Problem Statement
+## Problem Statement
 
-QR codes are widely used for payments, websites, menus, authentication, and information sharing.
-
-However, users cannot easily inspect the destination or intent of a QR code before opening it
-
-Attackers can exploit this behavior through:
-
-- Phishing URLs
-- Typosquatted domains
-- Malicious websites
-- Fake payment links
-- Suspicious URL shorteners
-- Social-engineering attacks
-- QR-code replacement attacks
-
-QR Shield AI provides a security analysis layer between scanning a QR code and trusting its content.
+QR codes hide their destination behind a visual matrix, making it difficult for users to inspect a link or payment request before scanning. Attackers exploit this through phishing URLs, typosquatted domains, malicious downloads, fake UPI payment links, and QR-code sticker replacement attacks. QR Shield AI adds an inspection and threat-intelligence layer between scanning a QR code and acting on its payload.
 
 ---
 
-## 💡 Solution
+## Implemented Features
 
-QR Shield AI decodes the QR payload and sends it through a multi-signal threat-analysis pipeline.
-
-The platform evaluates the payload using:
-
-- Google Safe Browsing
-- VirusTotal
-- Structural URL analysis
-- Community report signals
-- AI-assisted contextual analysis through OpenRouter
-
-These signals are processed by a deterministic weighted risk engine.
-
-The AI model does not directly control the final risk score.
-
-The final result includes:
-
-- Risk score
-- Risk classification
-- Threat category
-- Confidence
-- Technical indicators
-- Threat-intelligence evidence
-- AI-generated contextual explanation
-- Recommended action
+- **QR Code Scanning & Decoding (`frontend/scanner.html`)**: Live camera scanning and image file upload/drag-and-drop using `html5-qrcode`, plus interactive demo modes (`?demo=safe`, `?demo=dangerous`).
+- **Multi-Signal Threat Engine (`backend/services/riskEngine.js`)**: Combines Google Safe Browsing, VirusTotal, structural payload checks, community scam reports, and AI contextual analysis into an explainable 0–100 risk score.
+- **Offline Client-Side Fallback (`frontend/assets/js/analysis.js`)**: Parses URLs, UPI, Wi-Fi, Email, Phone, SMS, and vCard payloads locally in the browser when the backend API is unreachable.
+- **Scan History (`frontend/history.html`)**: Searchable and filterable scan log with JSON export, backed by `GET /scans` when authenticated or `localStorage` when offline/anonymous.
+- **Scam Reporting (`frontend/report.html`)**: Incident submission form with optional screenshot attachment (`POST /report` + `localStorage` fallback).
+- **Authentication (`frontend/login.html`, `frontend/signup.html`)**: Email/password signup and login with JWT sessions, plus Google sign-in endpoint (`POST /auth/google`).
+- **Admin / Police SOC Console (`frontend/admin.html`)**: Role-protected threat intelligence dashboard with analytics, geospatial map, threat blocking, and report moderation.
+- **Diagnostics & PWA (`frontend/diagnostic.html`, `frontend/service-worker.js`, `frontend/manifest.json`)**: Connectivity diagnostics page and service-worker offline fallback (`frontend/offline.html`).
 
 ---
 
-## ⚙️ How It Works
+## Technology Stack
+
+- **Frontend:** Vanilla HTML5, CSS3, JavaScript (ES6+), `html5-qrcode@2.3.8` (CDN), Leaflet & Chart.js (CDN in `admin.html`). No Node.js build step required.
+- **Backend:** Node.js, Express (`^4.19.2`), Axios, Helmet, CORS, `express-rate-limit`, `bcryptjs`, `jsonwebtoken`, `dotenv`.
+- **Database & Auth:** Firebase Admin SDK (Firestore, Auth, Storage) with automatic **In-Memory Sandbox Mode** (`backend/services/sandboxDb.js`) when Firebase credentials are omitted.
+
+---
+
+## Folder Structure
 
 ```text
-QR Code / URL
-      │
-      ▼
-Payload Extraction
-      │
-      ▼
-Backend Scan API
-      │
-      ├────────► Google Safe Browsing
-      │
-      ├────────► VirusTotal
-      │
-      ├────────► Structural URL Analysis
-      │
-      ├────────► Community Reports
-      │
-      └────────► AI Contextual Analysis
-                         │
-                         ▼
-                 Weighted Risk Engine
-                         │
-                         ▼
-                Explainable Risk Result
-                         │
-                         ▼
-              Scanner UI / Security Dashboard
-```
-
----
-
-## 🧠 Risk Scoring Architecture
-
-QR Shield AI uses a weighted scoring system with a maximum score of 100.
-
-| Security Signal | Maximum Contribution |
-|---|---:|
-| Google Safe Browsing | 40 |
-| VirusTotal | 30 |
-| Structural Signals | 15 |
-| Community Reports | 10 |
-| AI Context | 15 |
-
-The final score is capped at `100`.
-
-### Why use a weighted engine?
-
-External security services and AI models can produce incomplete, unavailable, or conflicting results.
-
-QR Shield AI therefore separates **evidence collection** from **risk-score calculation**.
-
-For example:
-
-- Google Safe Browsing can provide verified threat intelligence.
-- VirusTotal provides detection results from multiple security engines.
-- Structural analysis identifies signals such as insecure HTTP connections and suspicious URL patterns.
-- Community reports provide supporting reputation signals.
-- AI provides contextual reasoning but cannot independently mark unverified observations as confirmed evidence.
-
-This approach makes the system more explainable and reduces dependence on a single AI model.
-
----
-
-## ✨ Key Features
-
-- QR scanning using device camera
-- QR image upload and drag-and-drop support
-- URL and QR payload analysis
-- Weighted risk-scoring engine
-- Google Safe Browsing integration
-- VirusTotal threat-intelligence integration
-- AI-assisted contextual analysis using OpenRouter
-- Explainable risk breakdown
-- Technical security indicators
-- Offline/local fallback analysis
-- Scan history
-- Authentication system
-- Police/SOC monitoring dashboard
-- Geographic incident visualization using Leaflet
-- Security analytics using Chart.js
-- Progressive Web App support
-- Service Worker caching
-- Responsive interface
-- API rate limiting
-- Security headers using Helmet
-- CORS allowlist for deployed frontend origins
-
----
-
-## 🖥️ Police / SOC Dashboard
-
-QR Shield AI includes a monitoring dashboard designed to visualize reported threats and scan activity.
-
-Dashboard capabilities include:
-
-- Threat-location visualization
-- Interactive maps
-- Security analytics
-- Scan statistics
-- Threat-category distribution
-- Recent incident feeds
-- Administrative controls
-
-The dashboard demonstrates how QR threat intelligence could be extended from an individual scanner into a larger monitoring platform.
-
----
-
-## 🛡️ Graceful Degradation
-
-External services and databases can fail, become unavailable, or exceed quotas.
-
-QR Shield AI is designed so that non-critical failures do not necessarily crash the complete scan pipeline.
-
-For example:
-
-```text
-Community Reports Available
-        │
-        ▼
-Use Community Reputation Signal
-
-Community Reports Unavailable
-        │
-        ▼
-Fallback to 0 Reports
-        │
-        ▼
-Continue Risk Analysis
-```
-
-Non-critical Firestore operations are isolated using error handling and bounded waiting periods.
-
-This allows the Risk Engine to continue producing results when community-report or logging operations are temporarily unavailable.
-
----
-
-## 🏗️ System Architecture
-
-```mermaid
-flowchart TD
-
-    A[QR Scanner Frontend]
-
-    B[Express Backend API]
-
-    C[Google Safe Browsing]
-
-    D[VirusTotal]
-
-    E[Structural Analysis]
-
-    F[Community Reports]
-
-    G[OpenRouter AI Analysis]
-
-    H[Weighted Risk Engine]
-
-    I[Firebase / Firestore]
-
-    J[Police SOC Dashboard]
-
-    A -->|POST /scan| B
-
-    B --> C
-    B --> D
-    B --> E
-    B --> F
-    B --> G
-
-    C --> H
-    D --> H
-    E --> H
-    F --> H
-    G --> H
-
-    H --> B
-
-    B --> I
-    B -->|Risk Result| A
-
-    I --> J
-```
-
----
-
-## 🧰 Tech Stack
-
-### Frontend
-
-- HTML5
-- CSS3
-- JavaScript
-- QR scanning library
-- Leaflet.js
-- Chart.js
-- Progressive Web App
-- Service Workers
-
-### Backend
-
-- Node.js
-- Express.js
-- REST APIs
-- JWT Authentication
-- Helmet
-- express-rate-limit
-
-### Threat Intelligence & AI
-
-- Google Safe Browsing API
-- VirusTotal API
-- OpenRouter API
-
-### Database & Authentication
-
-- Firebase
-- Cloud Firestore
-- Firebase Authentication / Admin SDK
-
-### Deployment
-
-- Vercel — Frontend
-- Render — Backend
-
----
-
-## 📁 Project Structure
-
-```text
-QR/
-│
-├── assets/
-│   ├── css/
-│   └── js/
-│       ├── config.js
-│       ├── scanner.js
-│       ├── analysis.js
-│       ├── history.js
-│       └── utils.js
-│
+QRSheildAI/
+├── frontend/
+│   ├── assets/
+│   │   ├── css/style.css
+│   │   ├── data/phishing.json
+│   │   └── js/
+│   │       ├── analysis.js
+│   │       ├── config.js
+│   │       ├── history.js
+│   │       ├── report.js
+│   │       ├── scanner.js
+│   │       └── utils.js
+│   ├── index.html
+│   ├── scanner.html
+│   ├── history.html
+│   ├── report.html
+│   ├── about.html
+│   ├── login.html
+│   ├── signup.html
+│   ├── admin.html
+│   ├── diagnostic.html
+│   ├── offline.html
+│   ├── manifest.json
+│   └── service-worker.js
 ├── backend/
 │   ├── config/
+│   │   ├── db.js
+│   │   └── firebase.js
 │   ├── controllers/
+│   │   ├── adminController.js
+│   │   ├── authController.js
+│   │   ├── reportController.js
+│   │   └── scanController.js
 │   ├── middleware/
+│   │   ├── adminMiddleware.js
+│   │   └── authMiddleware.js
 │   ├── routes/
+│   │   ├── adminRoutes.js
+│   │   ├── authRoutes.js
+│   │   ├── reportRoutes.js
+│   │   └── scanRoutes.js
 │   ├── services/
-│   │   ├── testRiskEngine.js
-│   │   └── testRegression.js
-│   ├── server.js
-│   └── package.json
-│
-├── manifest.json
-├── service-worker.js
-├── offline.html
+│   │   ├── googleSafeBrowsing.js
+│   │   ├── openRouter.js
+│   │   ├── riskEngine.js
+│   │   ├── sandboxDb.js
+│   │   ├── severityPolicy.js
+│   │   ├── virusTotal.js
+│   │   ├── testAiProvider.js
+│   │   ├── testPipeline.js
+│   │   ├── testRegression.js
+│   │   └── testRiskEngine.js
+│   ├── .env.example
+│   ├── package.json
+│   ├── package-lock.json
+│   └── server.js
+├── .gitignore
 └── README.md
 ```
 
 ---
 
-## 🚀 Local Setup
+## Scan-Processing & Risk-Scoring Workflow
 
-### 1. Clone the repository
+1. **Payload Extraction:** `frontend/scanner.html` decodes QR content via camera or image upload and sends `POST /scan` to the backend (falling back to `analyzeQRContent()` in `frontend/assets/js/analysis.js` if the backend is unavailable).
+2. **Type Detection & Caching:** `backend/controllers/scanController.js` classifies the payload (`Website`, `UPI`, `WiFi`, `Email`, `Phone`, `SMS`, `vCard`, `Text`, etc.) and checks an in-memory 5-minute TTL cache.
+3. **Parallel Threat Intelligence:**
+   - **Google Safe Browsing** (`backend/services/googleSafeBrowsing.js`, URLs only): **0–40 pts**
+   - **VirusTotal** (`backend/services/virusTotal.js`, URLs only): **0–30 pts**
+   - **Structural Signals** (`backend/services/riskEngine.js`): **0–15 pts** (HTTP, URL shorteners, IP hostnames, punycode, excessive subdomains, malformed UPI/Email/Phone)
+   - **Community Reports** (Firestore / `sandboxDb`): **0–10 pts**
+   - **AI Contextual Analysis** (`backend/services/openRouter.js` — Cerebras primary, OpenRouter secondary, local fallback): **0–15 pts** (only applied when `confidence >= 60`)
+4. **Deterministic Overrides & Severity Policy (`backend/services/severityPolicy.js`):**
+   - Safe Browsing `MALWARE` / `SOCIAL_ENGINEERING` or VirusTotal `>= 10` malicious engines floors the score at **70**.
+   - Safe Browsing match + VirusTotal `>= 5` malicious engines floors the score at **85**.
+   - Score buckets: `0–20` Safe, `21–40` Low Risk, `41–60` Medium Risk, `61–80` High Risk, `81–100` Critical.
 
-```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
-cd QR
-```
+---
 
-### 2. Install backend dependencies
+## Prerequisites
+
+- **Node.js** (v18+ recommended) and **npm**
+- **Python 3** (or any static file server such as `npx serve`) for serving `frontend/` locally
+
+---
+
+## Local Setup & Running
+
+### 1. Configure Backend Environment
 
 ```bash
 cd backend
 npm install
+cp .env.example .env
 ```
 
-### 3. Configure environment variables
+Edit `backend/.env` with your keys (or leave optional provider keys blank to run in **Sandbox Fallback Mode**).
 
-Create:
+Required/supported variables (see `backend/.env.example`):
+- `PORT` (default `5000`)
+- `NODE_ENV` (`development` or `production`)
+- `JWT_SECRET` (required in production for signing JWTs)
+- `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`, `FIREBASE_API_KEY` (optional; omit for in-memory sandbox mode)
+- `GOOGLE_SAFE_BROWSING_API_KEY` (optional)
+- `VIRUSTOTAL_API_KEY` (optional)
+- `CEREBRAS_API_KEY`, `CEREBRAS_MODEL` (optional)
+- `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` (optional)
 
-```text
-backend/.env
-```
-
-Required environment-variable names:
-
-```env
-FIREBASE_API_KEY=
-FIREBASE_CLIENT_EMAIL=
-FIREBASE_PRIVATE_KEY=
-FIREBASE_PROJECT_ID=
-
-GOOGLE_SAFE_BROWSING_API_KEY=
-VIRUSTOTAL_API_KEY=
-OPENROUTER_API_KEY=
-
-JWT_SECRET=
-NODE_ENV=development
-PORT=5000
-```
-
-Never commit `.env` files or API keys to GitHub.
-
-### 4. Start the backend
-
-```bash
-npm start
-```
-
-### 5. Run the frontend
-
-Serve the project root using a local static server.
-
-For example, using VS Code Live Server:
-
-```text
-http://127.0.0.1:5500
-```
-
----
-
-## 🔌 API Endpoints
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/api/health` | Backend health check |
-| POST | `/scan` | Analyze a QR payload or URL |
-
-Additional authentication and administrative routes are available in the backend route modules.
-
----
-
-## 🧪 Testing
-
-The project includes automated tests for the Risk Engine and scan pipeline.
-
-### Risk Engine Tests
+### 2. Start the Backend Server
 
 ```bash
 cd backend
-node services/testRiskEngine.js
+npm start
 ```
 
-Current result:
+The backend runs at `http://localhost:5000`.
 
-```text
-12 / 12 tests passed
-```
+### 3. Start the Frontend Static Server
 
-The suite validates scenarios including:
-
-- Clean HTTPS URLs
-- HTTP URLs
-- URL shorteners
-- Google Safe Browsing detections
-- VirusTotal detections
-- AI confidence handling
-- Community-report scaling
-- Protection against AI-generated unverified evidence
-
-### Regression Tests
+In a separate terminal from the repository root:
 
 ```bash
-node services/testRegression.js
+cd frontend
+python -m http.server 5500
 ```
 
-Current result:
+Open `http://localhost:5500` in your browser. (`frontend/assets/js/config.js` automatically targets `http://localhost:5000` when running on `localhost` or `127.0.0.1`.)
 
-```text
-14 / 14 tests passed
+---
+
+## Running Tests
+
+From `backend/`:
+
+```bash
+npm test
 ```
 
-The regression suite validates:
-
-- Production-origin CORS behavior
-- CORP headers
-- Scan-response format
-- Offline fallback normalization
-- UI fallback state handling
-- Diagnostic endpoints
-- Frontend API timeout behavior
-- Firestore quota-error fallback
-- Preservation of Risk Engine results when non-critical database operations fail
+This runs:
+- `node services/testRiskEngine.js` (Risk Engine unit tests)
+- `node services/testRegression.js` (CORS, `/scan`, `/api/health`, `/api/echo`, Firestore error-handling & frontend contract regression tests)
+- `node services/testAiProvider.js` (AI provider priority & fallback unit tests)
 
 ---
 
-## ☁️ Deployment Architecture
+## API Endpoints
 
-```text
-Vercel Frontend
-      │
-      │ HTTPS API Requests
-      ▼
-Render Backend
-      │
-      ├── Google Safe Browsing
-      ├── VirusTotal
-      ├── OpenRouter
-      └── Firebase / Firestore
-```
-
-The backend uses an explicit CORS allowlist for approved frontend origins.
-
----
-
-## 🧩 Challenges & Learnings
-
-Building and deploying QR Shield AI involved several real-world engineering challenges.
-
-### 1. Production CORS Debugging
-
-The backend API worked correctly using direct HTTP requests, while browser requests failed.
-
-The issue was traced to a mismatch between the actual deployed Vercel domain and the backend CORS allowlist.
-
-This reinforced the importance of testing the complete browser-to-backend production path instead of relying only on local or command-line tests.
-
-### 2. Firestore Quota Exhaustion
-
-Firestore quota exhaustion caused the `/scan` pipeline to fail even though community reports were only a supporting security signal.
-
-The pipeline was redesigned so non-critical database failures gracefully degrade instead of crashing the complete scan.
-
-### 3. AI Should Not Be the Source of Truth
-
-Early development highlighted the risk of allowing AI-generated observations to become verified security evidence.
-
-The Risk Engine was designed so that AI provides contextual analysis while deterministic scoring logic and threat-intelligence services control the final score.
-
-### 4. Debugging Under Hackathon Pressure
-
-During the hackathon, deployment and backend issues required repeated debugging while the team simultaneously prepared the presentation and demo.
-
-The experience highlighted the value of:
-
-- Testing deployment early
-- Preparing fallback demo strategies
-- Understanding the complete system architecture
-- Dividing responsibilities across team members
-- Prioritizing core functionality over adding more features
+- **Health & Diagnostics:**
+  - `GET /health`
+  - `GET /api/health`
+  - `POST /api/echo`
+- **Authentication & User:**
+  - `POST /auth/signup`
+  - `POST /auth/login`
+  - `POST /auth/google`
+  - `POST /auth/logout`
+  - `GET /user/profile` (JWT required)
+- **Scanning & History:**
+  - `POST /scan` (optional JWT via soft auth)
+  - `GET /scans` (JWT required)
+- **Scam Reports:**
+  - `POST /report` (JWT required)
+  - `GET /reports` (JWT required)
+- **Admin / Police SOC (`Admin` or `Police` role JWT required):**
+  - `GET /admin/dashboard`, `GET /admin/users`, `GET /admin/reports`, `GET /admin/scans`
+  - `GET /admin/stats`, `GET /admin/analytics`, `GET /admin/map`, `GET /admin/activity`
+  - `POST /admin/block`, `PUT /admin/report/:id`, `DELETE /admin/report/:id`, `PUT /admin/user/:id/role`
 
 ---
 
-## ⚠️ Current Limitations
+## Deployment Preparation (Separate Frontend & Backend)
 
-- Community-report availability depends on Firestore quota and service availability.
-- Threat-intelligence APIs are subject to external rate limits and availability.
-- AI-generated explanations may vary between requests.
-- The current risk-scoring weights are engineering heuristics and have not been validated using a large labeled cybersecurity dataset.
-- The platform is an educational/hackathon project and should not be treated as a replacement for professional security products.
-- Some advanced administrative and monitoring workflows require further production hardening.
+- **Backend (e.g., Render):** Set root directory to `backend`, build command `npm install`, start command `npm start`, and configure all environment variables (including a strong `JWT_SECRET` and `NODE_ENV=production`).
+- **Frontend (e.g., Vercel):** Set root directory to `frontend` (static hosting, no build command). Ensure `frontend/assets/js/config.js` points to your deployed backend URL and that your frontend origin is included in `allowedOrigins` in `backend/server.js`.
 
 ---
 
-## 🗺️ Future Roadmap
+## Security Notes & Known Limitations
 
-- Create a labeled QR phishing and malicious-URL dataset
-- Evaluate detection accuracy using precision, recall, and false-positive rates
-- Improve typosquatting and domain-similarity detection
-- Add redirect-chain analysis
-- Add domain-age and WHOIS intelligence
-- Add stronger URL-shortener expansion analysis
-- Improve community threat-reporting infrastructure
-- Add real-time dashboard updates
-- Improve role-based access control
-- Add CI/CD testing with GitHub Actions
-- Containerize the backend using Docker
-- Add centralized logging and monitoring
-- Improve consistency between risk classification and threat-level labels
-
----
-
-## 🏆 Hackathon Journey
-
-QR Shield AI was developed and demonstrated during a hackathon focused on solving real-world cybersecurity problems.
-
-The project did not win the competition, but the development process provided practical experience in:
-
-- Full-stack development
-- REST API integration
-- Cybersecurity threat analysis
-- AI-assisted development
-- Production deployment
-- CORS debugging
-- External API failure handling
-- Database resilience
-- Team collaboration
-- Technical presentation
-
-The project continued to be improved after the hackathon based on the technical issues and feedback discovered during the event.
-
----
-
-## ⭐ Support
-
-If you find this project useful or interesting, consider starring the repository.
+- **API Keys & `.env`:** Never commit `backend/.env` or service account JSON files. All third-party API keys remain strictly server-side in `backend/`.
+- **Threat Score Interpretation:** A low risk score (`0–20`) indicates no threats were matched by the available signals; it is not an absolute guarantee of safety, especially when external providers are unavailable or running in sandbox mode.
+- **Demo Role Assignment:** `authController.js` assigns `Admin` or `Police` roles during signup if the email contains `admin` or `police` to facilitate project demonstrations; restrict this before public production use.
+- **PWA Icons:** `frontend/manifest.json` references `assets/js/icon-192.png` and `assets/js/icon-512.png`, which are not yet present in `frontend/assets/js/`.

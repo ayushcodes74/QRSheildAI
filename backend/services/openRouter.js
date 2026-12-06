@@ -22,17 +22,32 @@ Expected Schema:
 }
 `;
 
-// Helper: Safely parse JSON from raw text, removing Markdown wrappers if any
-function parseAIResponse(text) {
+/**
+ * Safely parse JSON from raw AI completion text, stripping Markdown wrappers if present.
+ * @param {string} text - Raw text returned by the model.
+ * @param {string} [providerName='AI'] - Provider label for error logging.
+ * @returns {object|null} Parsed JSON object or null if invalid.
+ */
+function parseAIResponse(text, providerName = 'AI') {
+  if (typeof text !== 'string' || !text.trim()) {
+    console.error(`[${providerName}] Empty or non-string AI response received.`);
+    return null;
+  }
+
   try {
     let clean = text.trim();
     // Strip markdown code blocks if present
     if (clean.startsWith('```')) {
       clean = clean.replace(/^```(json)?/i, '').replace(/```$/i, '').trim();
     }
-    return JSON.parse(clean);
+    const parsed = JSON.parse(clean);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      console.error(`[${providerName}] AI response JSON is not an object.`);
+      return null;
+    }
+    return parsed;
   } catch (err) {
-    console.error('[OpenRouter] Failed to parse AI JSON response:', err.message, '\nRaw response:', text);
+    console.error(`[${providerName}] Failed to parse AI JSON response:`, err.message, '\nRaw response:', text);
     return null;
   }
 }
@@ -129,34 +144,51 @@ function getMockAIResponse(payload) {
   };
 }
 
-/**
- * OpenRouter AI completion request with fallback models sequence
- */
-async function analyzePayload(payload) {
-  const apiKey = process.env.OPENROUTER_API_KEY;
+const REQUEST_TIMEOUT_MS = 6000;
 
-  if (!apiKey) {
-    console.log('[OpenRouter] No API key detected. Running in Sandbox Fallback Mode.');
-    return getMockAIResponse(payload);
+/**
+ * Build a deduplicated, ordered list of trimmed non-empty model identifiers.
+ * @param {string|undefined} preferredModel - Primary model from environment config.
+ * @param {string[]} fallbackModels - Ordered fallback models.
+ * @returns {string[]} Deduplicated model names.
+ */
+function buildModelList(preferredModel, fallbackModels) {
+  const seen = new Set();
+  const models = [];
+
+  for (const candidate of [preferredModel, ...fallbackModels]) {
+    const trimmed = typeof candidate === 'string' ? candidate.trim() : '';
+    if (trimmed && !seen.has(trimmed)) {
+      seen.add(trimmed);
+      models.push(trimmed);
+    }
   }
 
-  const modelsList = [
-    'deepseek/deepseek-chat',
-    'google/gemini-2.5-flash',
-    'qwen/qwen-2.5-72b-instruct',
-    'mistralai/mistral-7b-instruct'
-  ];
+  return models;
+}
 
-  let lastError = null;
+/**
+ * Query an OpenAI-compatible chat completions provider across a prioritized model list.
+ * @param {object} provider - Provider configuration.
+ * @param {string} provider.name - Human-readable provider name for logging.
+ * @param {string} provider.apiKey - Bearer token for the provider.
+ * @param {string} provider.endpoint - Full /chat/completions endpoint URL.
+ * @param {string[]} provider.models - Ordered list of model IDs to attempt.
+ * @param {object} [provider.extraHeaders] - Optional provider-specific HTTP headers.
+ * @param {string} payload - QR payload string to analyze.
+ * @returns {Promise<object|null>} Parsed AI JSON response or null if all models fail.
+ */
+async function queryOpenAICompatibleProvider(provider, payload) {
+  const { name, apiKey, endpoint, models, extraHeaders = {} } = provider;
 
-  for (const model of modelsList) {
+  for (const model of models) {
     try {
-      console.log(`[OpenRouter] Querying completion using model: ${model}`);
+      console.log(`[${name}] Querying completion using model: ${model}`);
 
       const response = await axios.post(
-        'https://openrouter.ai/api/v1/chat/completions',
+        endpoint,
         {
-          model: model,
+          model,
           messages: [
             { role: 'system', content: SYSTEM_PROMPT },
             { role: 'user', content: `Analyze this QR Payload: "${payload}"` }
@@ -169,31 +201,89 @@ async function analyzePayload(payload) {
           headers: {
             'Authorization': `Bearer ${apiKey}`,
             'Content-Type': 'application/json',
-            'HTTP-Referer': 'http://localhost:5000',
-            'X-Title': 'QR Shield AI'
+            ...extraHeaders
           },
-          timeout: 6000 // 6 second deadline per model
+          timeout: REQUEST_TIMEOUT_MS
         }
       );
 
-      const responseText = response.data.choices[0].message.content;
-      const result = parseAIResponse(responseText);
+      const responseText = response?.data?.choices?.[0]?.message?.content;
+      const result = parseAIResponse(responseText, name);
 
       if (result) {
-        console.log(`[OpenRouter] Success using model: ${model}`);
+        console.log(`[${name}] Success using model: ${model}`);
         return result;
       }
 
-      lastError = new Error('Model returned unparsable JSON response');
+      console.error(`[${name}] Model ${model} returned an unparsable JSON response.`);
     } catch (error) {
       const errMsg = error.response?.data?.error?.message || error.message;
-      console.error(`[OpenRouter] Model ${model} failed:`, errMsg);
-      lastError = error;
+      console.error(`[${name}] Model ${model} failed:`, errMsg);
     }
   }
 
-  console.error('[OpenRouter] All models exhausted. Falling back to local rule-based mock response.');
+  console.error(`[${name}] All models exhausted.`);
+  return null;
+}
+
+/**
+ * Analyze a QR payload using Cerebras (primary), OpenRouter (secondary), and local rule-based fallback.
+ * @param {string} payload - Decoded QR payload string.
+ * @returns {Promise<object>} Structured threat analysis matching the AI schema.
+ */
+async function analyzePayload(payload) {
+  const providers = [
+    {
+      name: 'Cerebras',
+      apiKey: process.env.CEREBRAS_API_KEY?.trim(),
+      endpoint: 'https://api.cerebras.ai/v1/chat/completions',
+      models: buildModelList(process.env.CEREBRAS_MODEL, ['gpt-oss-120b', 'qwen-3.8-27b']),
+      extraHeaders: {}
+    },
+    {
+      name: 'OpenRouter',
+      apiKey: process.env.OPENROUTER_API_KEY?.trim(),
+      endpoint: 'https://openrouter.ai/api/v1/chat/completions',
+      models: buildModelList(process.env.OPENROUTER_MODEL, [
+        'deepseek/deepseek-chat',
+        'google/gemini-2.5-flash',
+        'qwen/qwen-2.5-72b-instruct',
+        'mistralai/mistral-7b-instruct'
+      ]),
+      extraHeaders: {
+        'HTTP-Referer': 'http://localhost:5000',
+        'X-Title': 'QR Shield AI'
+      }
+    }
+  ];
+
+  let configuredProviders = 0;
+
+  for (const provider of providers) {
+    if (!provider.apiKey) {
+      console.log(`[${provider.name}] No API key detected. Skipping provider.`);
+      continue;
+    }
+
+    configuredProviders += 1;
+    const result = await queryOpenAICompatibleProvider(provider, payload);
+    if (result) {
+      return result;
+    }
+  }
+
+  if (configuredProviders === 0) {
+    console.log('[AI Pipeline] No AI provider API keys detected. Running in Sandbox Fallback Mode.');
+  } else {
+    console.error('[AI Pipeline] All configured AI providers exhausted. Falling back to local rule-based mock response.');
+  }
+
   return getMockAIResponse(payload);
 }
 
-module.exports = { analyzePayload };
+module.exports = {
+  analyzePayload,
+  getMockAIResponse,
+  parseAIResponse,
+  buildModelList
+};

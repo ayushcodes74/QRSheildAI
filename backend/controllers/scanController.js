@@ -151,8 +151,12 @@ exports.createScan = async (req, res, next) => {
   try {
     const { payload, city, latitude, longitude } = req.body;
 
-    if (!payload) {
-      return res.status(400).json({ success: false, message: 'Scan payload is required.' });
+    if (typeof payload !== 'string' || !payload.trim()) {
+      return res.status(400).json({ success: false, message: 'Scan payload must be a non-empty string.' });
+    }
+
+    if (payload.length > 4096) {
+      return res.status(400).json({ success: false, message: 'Scan payload exceeds maximum allowed length (4096 characters).' });
     }
 
     const userId = req.user ? req.user.uid : 'anonymous';

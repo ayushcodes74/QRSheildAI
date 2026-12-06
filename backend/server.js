@@ -11,6 +11,10 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+if (!process.env.JWT_SECRET) {
+  console.warn('⚠ WARNING: JWT_SECRET is not set in environment. Using fallback demo secret (set JWT_SECRET before production deployment).');
+}
+
 // ==========================================
 // 1. Security Middlewares
 // ==========================================
@@ -149,8 +153,8 @@ app.use(adminRoutes);
 // ==========================================
 // 4. Static Frontend Assets Serving
 // ==========================================
-// Serve the static frontend folder (parent directory of backend)
-const frontendPath = path.join(__dirname, '../');
+// Serve the static frontend folder
+const frontendPath = path.join(__dirname, '../frontend');
 app.use(express.static(frontendPath));
 
 // Fallback for HTML routing

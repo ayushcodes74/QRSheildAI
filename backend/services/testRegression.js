@@ -287,7 +287,7 @@ async function runAllTests() {
 
   // Test 4: Offline fallback analyzer validation (checks all fields)
   await runTest('Offline fallback analyzer mapping and normalization validation', async () => {
-    const code = fs.readFileSync(path.join(__dirname, '../../assets/js/analysis.js'), 'utf8');
+    const code = fs.readFileSync(path.join(__dirname, '../../frontend/assets/js/analysis.js'), 'utf8');
     const windowMock = {};
     const runCode = new Function('window', code);
     runCode(windowMock);
@@ -347,7 +347,7 @@ async function runAllTests() {
 
   // Test 5: Fallback UI does not remain in Calculating state
   await runTest('Fallback UI does not remain in Calculating state after rendering results', async () => {
-    const scannerCode = fs.readFileSync(path.join(__dirname, '../../assets/js/scanner.js'), 'utf8');
+    const scannerCode = fs.readFileSync(path.join(__dirname, '../../frontend/assets/js/scanner.js'), 'utf8');
 
     // Mock DOM elements and document structure
     const elementsStore = {};
@@ -405,7 +405,7 @@ async function runAllTests() {
 
   // Test 6: AI assessment never renders undefined
   await runTest('AI assessment block never renders undefined when reasoning is empty/fallback', async () => {
-    const scannerCode = fs.readFileSync(path.join(__dirname, '../../assets/js/scanner.js'), 'utf8');
+    const scannerCode = fs.readFileSync(path.join(__dirname, '../../frontend/assets/js/scanner.js'), 'utf8');
 
     const elementsStore = {};
     const documentMock = {
@@ -596,7 +596,7 @@ async function runAllTests() {
 
   // NEW TEST 11: No frontend fetch wrapper aborts /scan before the timeout
   await runTest('Frontend apiFetch wrapper behaves correctly and respects configured timeout without premature aborts', async () => {
-    const utilsCode = fs.readFileSync(path.join(__dirname, '../../assets/js/utils.js'), 'utf8');
+    const utilsCode = fs.readFileSync(path.join(__dirname, '../../frontend/assets/js/utils.js'), 'utf8');
     
     const documentMock = {
       addEventListener(event, callback) {},
