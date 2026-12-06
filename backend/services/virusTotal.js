@@ -96,8 +96,10 @@ async function checkUrl(url, retryCount = 1) {
       }
     }
 
-    console.error(`[VirusTotal] API query failed (retries left: ${retryCount}):`, error.message);
-    if (retryCount > 0) {
+    const status = error.response?.status;
+    console.error(`[VirusTotal] API query failed (status: ${status || 'network'}, retries left: ${retryCount}):`, error.message);
+    const isNonRetryable = status === 400 || status === 401 || status === 403 || status === 429;
+    if (retryCount > 0 && !isNonRetryable) {
       return await checkUrl(url, retryCount - 1);
     }
 

@@ -211,12 +211,13 @@ exports.createScan = async (req, res, next) => {
         reasoning: openRouterRes.reasoning || 'No immediate structural threats detected.',
         recommendation: evaluation.recommendation,
         technicalIndicators: evaluation.technicalIndicators,
-        googleSafeBrowsing: safeBrowsingRes.isSafe ? 'Safe' : safeBrowsingRes.threatType,
+        googleSafeBrowsing: safeBrowsingRes.error ? 'Unavailable' : (safeBrowsingRes.isSafe ? 'Safe' : safeBrowsingRes.threatType),
         virusTotal: {
           malicious: virusTotalRes.malicious,
           suspicious: virusTotalRes.suspicious,
           harmless: virusTotalRes.harmless,
-          ratio: virusTotalRes.ratio
+          ratio: virusTotalRes.ratio,
+          ...(virusTotalRes.error ? { status: 'Unavailable' } : {})
         },
         communityReports: communityCount,
         riskBreakdown: evaluation.riskBreakdown,

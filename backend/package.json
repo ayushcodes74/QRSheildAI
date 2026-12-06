@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "Production-ready backend for QR Shield AI, featuring Express, JWT, security middleware, and Firebase integration.",
   "main": "server.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",

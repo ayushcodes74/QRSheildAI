@@ -64,12 +64,14 @@ async function checkUrl(url, retryCount = 1) {
 
     return { isSafe: true, threatType: 'Safe', matches: [] };
   } catch (error) {
-    console.error(`[Safe Browsing] API query failed (retries left: ${retryCount}):`, error.message);
-    if (retryCount > 0) {
+    const status = error.response?.status;
+    console.error(`[Safe Browsing] API query failed (status: ${status || 'network'}, retries left: ${retryCount}):`, error.message);
+    const isNonRetryable = status === 400 || status === 401 || status === 403 || status === 429;
+    if (retryCount > 0 && !isNonRetryable) {
       return await checkUrl(url, retryCount - 1);
     }
-    // Fail safe to database metrics or return error status
-    return { isSafe: true, threatType: 'Safe', error: error.message, matches: [] };
+    // Distinguish provider failure from a clean Safe result
+    return { isSafe: true, threatType: 'Unavailable', error: error.message, matches: [] };
   }
 }
 

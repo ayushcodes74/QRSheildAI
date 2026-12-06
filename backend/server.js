@@ -5,13 +5,17 @@ const rateLimit = require('express-rate-limit');
 const path = require('path');
 const dotenv = require('dotenv');
 
-// Load environment variables
-dotenv.config();
+// Load environment variables from backend/.env regardless of working directory
+dotenv.config({ path: path.join(__dirname, '.env') });
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
 if (!process.env.JWT_SECRET) {
+  if (process.env.NODE_ENV === 'production') {
+    console.error('❌ FATAL: JWT_SECRET environment variable is required in production.');
+    process.exit(1);
+  }
   console.warn('⚠ WARNING: JWT_SECRET is not set in environment. Using fallback demo secret (set JWT_SECRET before production deployment).');
 }
 
@@ -32,12 +36,17 @@ app.use(helmet({
 
 
 
-const allowedOrigins = [
+const defaultAllowedOrigins = [
   'http://127.0.0.1:5500',
   'http://localhost:5500',
   'https://qr-shield-ai.vercel.app',
   'https://qr-sheild-ai.vercel.app'
 ];
+const extraAllowedOrigins = (process.env.CORS_ORIGINS || '')
+  .split(',')
+  .map(o => o.trim())
+  .filter(Boolean);
+const allowedOrigins = [...new Set([...defaultAllowedOrigins, ...extraAllowedOrigins])];
 
 app.use(cors({
   origin: (origin, callback) => {
